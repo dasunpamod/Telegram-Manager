@@ -73,11 +73,19 @@ You'll get a menu:
   4) Clear Saved Messages
   5) Block & delete all bots
   6) Refresh / re-scan account
+  9) NUKE CITY  (clean everything above at once)
   0) Quit
 ```
 
 Each option first prints exactly what it will affect (and what it's keeping),
 then waits for you to type `yes`.
+
+**Nuke City (option 9)** runs every cleanup step back to back: leave channels,
+leave groups, clear private chats (both sides), clear Saved Messages, and
+block + delete bots. Because it's drastic, it asks you to type `NUKE CITY`
+exactly before starting, and each individual step still shows its own preview
+and confirmation — so you can skip any single step and continue with the rest.
+The keep-list is respected throughout.
 
 ---
 
