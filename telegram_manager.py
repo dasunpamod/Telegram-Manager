@@ -395,6 +395,48 @@ async def block_and_delete_bots(client, bots):
     print(f"Done. Blocked & deleted {done}/{len(targets)} bots.")
 
 
+async def nuke_city(client, channels, groups, users, bots):
+    """
+    Nuke City (Clean Everything): runs every cleanup action in sequence.
+    Requires an extra typed confirmation up front. Each sub-action still
+    shows its own preview and its own confirmation, so you can cancel any
+    individual step and continue with the rest.
+    """
+    print("\n" + "!" * 60)
+    print("  NUKE CITY  -  CLEAN EVERYTHING")
+    print("!" * 60)
+    print("This will run ALL of the following, one after another:")
+    print(f"  - Leave {len([c for c in channels if not is_protected(c)])} channels")
+    print(f"  - Leave {len([g for g in groups if not is_protected(g)])} groups")
+    print(f"  - Clear {len([u for u in users if not is_protected(u)])} private chats (both sides)")
+    print("  - Clear ALL Saved Messages")
+    print(f"  - Block & delete {len([b for b in bots if not is_protected(b)])} bots")
+    if KEEP:
+        print(f"\nYour keep-list ({len(KEEP)} entries) is still respected everywhere.")
+    print("\nThis is drastic and mostly irreversible. Each step will still ask you")
+    print("to confirm, so you can skip any single step and continue with the rest.")
+
+    answer = input("\nType 'NUKE CITY' exactly to begin, anything else to cancel: ").strip()
+    if answer != "NUKE CITY":
+        print("Cancelled. Nothing was changed.")
+        return
+
+    print("\n>>> Step 1/5: Channels")
+    await leave_entities(client, channels, "channels")
+    print("\n>>> Step 2/5: Groups")
+    await leave_entities(client, groups, "groups")
+    print("\n>>> Step 3/5: Private chats")
+    await clear_private_chats(client, users)
+    print("\n>>> Step 4/5: Saved Messages")
+    await clear_saved_messages(client)
+    print("\n>>> Step 5/5: Bots")
+    await block_and_delete_bots(client, bots)
+
+    print("\n" + "=" * 60)
+    print("  Nuke City complete.")
+    print("=" * 60)
+
+
 # ----------------------------------------------------------------------
 # Menu
 # ----------------------------------------------------------------------
@@ -409,6 +451,7 @@ MENU = """
   4) Clear Saved Messages
   5) Block & delete all bots
   6) Refresh / re-scan account
+  9) NUKE CITY  (clean everything above at once)
   0) Quit
 --------------------------------------------
 """
@@ -448,6 +491,13 @@ async def main():
                 await block_and_delete_bots(client, bots)
             elif choice == "6":
                 print("Re-scanning...")
+                channels, groups, users, bots = await collect_dialogs(client)
+                print(f"Found: {len(channels)} channels, {len(groups)} groups, "
+                      f"{len(users)} private chats, {len(bots)} bots.")
+            elif choice == "9":
+                await nuke_city(client, channels, groups, users, bots)
+                # account state changed a lot; re-scan so the menu counts are fresh
+                print("Re-scanning after Nuke City...")
                 channels, groups, users, bots = await collect_dialogs(client)
                 print(f"Found: {len(channels)} channels, {len(groups)} groups, "
                       f"{len(users)} private chats, {len(bots)} bots.")
